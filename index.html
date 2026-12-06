@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Una sorpresa para ti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno, íntimo, como una carta escrita a mano
+   IDEA: un álbum de la historia de los dos (y luego los tres), cerrado con un corazón y un sobre lacrado
+   PICTURE: corazón que se enciende; capítulos de polaroids; antes y ahora; sobre con sello de cera
+   COLOUR and TYPE: papel cálido, vino #8e1b2b, oro viejo; Cormorant Garamond + Caveat
+   LAYOUT: una columna de móvil (max 440px); cada capítulo aparece al bajar */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6efe6,#1a1214);--paper:light-dark(#fffaf3,#2a1e20);
+  --ink:light-dark(#3b2a26,#f3e6dc);--soft:light-dark(#8a746b,#bfa89d);
+  --wine:light-dark(#8e1b2b,#e0566a);--gold:light-dark(#b8893a,#d9b26a);
+  --env:light-dark(#ecd9a8,#7d6740);--env2:light-dark(#e2c98e,#6a5634)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Cormorant Garamond",Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.hide{display:none!important}
+
+/* corazón */
+#lock{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--bg);z-index:5;transition:opacity .9s}
+#lock.out{opacity:0;pointer-events:none}
+#lock h1{font:italic 500 42px/1.05 "Cormorant Garamond",serif;color:var(--wine);margin:0 0 6px}
+#hint{font-style:italic;color:var(--soft);min-height:1.6em;margin:0 0 28px}
+#heart{width:120px;height:120px;border:0;background:none;cursor:pointer;padding:0;border-radius:50%}
+#heart svg{width:100%;height:100%;transition:transform .15s}
+#heart:active svg{transform:scale(.88)}
+#heart:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+.beat svg{animation:beat 1.3s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+.bar{width:min(240px,70vw);height:10px;border-radius:9px;background:light-dark(#e8dccd,#3a2b2c);margin:30px auto 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--gold),var(--wine));transition:width .35s}
+#pct{font-size:13px;color:var(--soft)}
+
+/* página */
+main{max-width:440px;margin:0 auto;padding:48px 22px 80px}
+.title{font:italic 500 clamp(32px,9vw,42px)/1.08 "Cormorant Garamond",serif;text-align:center;color:var(--wine);text-wrap:balance;margin:0}
+.sub{text-align:center;color:var(--soft);font-style:italic;margin:8px 0 10px}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 1s,transform 1s}
+.reveal.in{opacity:1;transform:none}
+
+.chap{margin-top:46px}
+.chap header{text-align:center;margin-bottom:6px}
+.chap .n{font:500 22px/1 "Caveat",cursive;color:var(--gold)}
+.chap h2{font:italic 500 30px/1.1 "Cormorant Garamond",serif;color:var(--wine);margin:4px 0 4px;text-wrap:balance}
+.chap p{margin:0;color:var(--soft);font-style:italic;text-wrap:balance}
+
+.album{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding:14px 8px 18px;scrollbar-width:none}
+.album::-webkit-scrollbar{display:none}
+.pol{flex:0 0 100%;scroll-snap-align:center;background:#fff;padding:12px 12px 0;box-shadow:0 10px 26px rgba(60,30,20,.18);border-radius:3px}
+.pol:nth-child(odd){transform:rotate(-1.2deg)}.pol:nth-child(even){transform:rotate(1.2deg)}
+.pol img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#e9e2da}
+.cap{font:500 22px/1.1 "Caveat",cursive;color:#5a443c;text-align:center;padding:12px 4px 14px;min-height:48px}
+.ctl{display:flex;align-items:center;justify-content:center;gap:14px}
+.ctl>button{width:44px;height:44px;border-radius:50%;border:1px solid light-dark(#dccbb8,#4a3a39);background:var(--paper);cursor:pointer;font-size:22px;line-height:1}
+.dots{display:flex;gap:7px}
+.dots i{width:8px;height:8px;border-radius:50%;background:light-dark(#d8c7b5,#4a3a39)}
+.dots i.on{background:var(--wine)}
+
+/* antes y ahora */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.ba figure{margin:0;background:#fff;padding:8px 8px 0;box-shadow:0 8px 20px rgba(60,30,20,.16)}
+.ba figure:first-child{transform:rotate(-2deg)}.ba figure:last-child{transform:rotate(2deg)}
+.ba img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.ba figcaption{font:500 20px "Caveat",cursive;color:#5a443c;text-align:center;padding:6px 0 8px}
+
+.squig{display:block;margin:40px auto 0;width:60px;color:var(--soft)}
+
+/* sobre */
+.envwrap{text-align:center;margin-top:40px}
+.env{position:relative;width:100%;aspect-ratio:1.55;margin:0 auto}
+.env .back{position:absolute;inset:0;background:var(--env);border-radius:6px;box-shadow:0 12px 30px rgba(60,30,20,.2)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:58%;background:var(--env2);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s;z-index:3}
+.env .front{position:absolute;inset:0;background:var(--env);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:6px;z-index:2}
+.env .front span{position:absolute;bottom:14px;left:0;right:0;font:italic 15px "Cormorant Garamond",serif;color:light-dark(#7d6740,#ecd9a8)}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.seal{position:absolute;left:50%;top:58%;translate:-50% -50%;width:74px;height:74px;border:0;padding:0;background:none;z-index:4;cursor:pointer;transition:opacity .4s,scale .4s}
+.seal:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:50%}
+.env.open .seal{opacity:0;scale:1.4;pointer-events:none}
+.tap{font-style:italic;color:var(--soft);margin-top:14px;font-size:15px}
+
+.letter{background:linear-gradient(light-dark(#f7ecd2,#3a2e22),light-dark(#efdfbd,#33281d));padding:30px 26px 34px;border-radius:4px;box-shadow:0 10px 30px rgba(60,30,20,.18);margin-top:-40px;position:relative;z-index:0}
+.letter .hearts{text-align:center;color:var(--wine);letter-spacing:6px;margin-bottom:10px}
+.letter p{margin:0;font-size:18px;white-space:pre-line;min-height:14em}
+.letter .close{font:italic 500 24px/1.25 "Cormorant Garamond",serif;color:light-dark(#9a7b52,#d9b26a);text-align:center;margin-top:26px;text-wrap:balance}
+.caret::after{content:"|";animation:blink 1s infinite;color:var(--wine)}
+@keyframes blink{50%{opacity:0}}
+
+.final{text-align:center;margin-top:46px}
+.final h2{font:italic 500 30px/1.15 "Cormorant Garamond",serif;color:var(--wine);margin:10px 0 24px;text-wrap:balance}
+.final .pol{transform:rotate(-2deg);max-width:340px;margin:0 auto}
+.sign{font:500 28px "Caveat",cursive;color:var(--wine);margin-top:28px}
+
+#float{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+#float span{position:absolute;bottom:-30px;color:var(--wine);animation:up linear forwards}
+@keyframes up{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="lock" aria-live="polite">
+  <div>
+    <h1 id="lname"></h1>
+    <p id="hint"></p>
+    <button id="heart" class="beat" aria-label="Tocar el corazón">
+      <svg viewBox="0 0 100 100"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c0392b"/><stop offset="1" stop-color="#7a1424"/></linearGradient></defs>
+      <path d="M50 86 C20 64 8 48 8 32 C8 18 19 9 31 9 C40 9 46 14 50 21 C54 14 60 9 69 9 C81 9 92 18 92 32 C92 48 80 64 50 86Z" fill="url(#hg)"/>
+      <path d="M24 24 C28 18 35 17 39 20" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <div class="bar"><i id="fill"></i></div>
+    <div id="pct">0%</div>
+  </div>
+</section>
+
+<main id="main" class="hide">
+  <h1 class="title reveal" id="mtitle"></h1>
+  <p class="sub reveal" id="msub"></p>
+
+  <div id="chapters"></div>
+
+  <section class="chap reveal">
+    <header><div class="n">antes y ahora</div><h2 id="batitle"></h2></header>
+    <div class="ba" id="ba"></div>
+  </section>
+
+  <svg class="squig" viewBox="0 0 60 12" aria-hidden="true"><path d="M2 8 Q12 0 22 6 T42 6 T58 4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+
+  <div class="envwrap reveal">
+    <div class="env" id="env">
+      <div class="back"></div>
+      <div class="flap"></div>
+      <div class="front"><span>Hecho con amor</span></div>
+      <button class="seal" id="seal" aria-label="Romper el sello y abrir la carta">
+        <svg viewBox="0 0 80 80"><defs><radialGradient id="wx" cx=".35" cy=".3"><stop offset="0" stop-color="#c2283a"/><stop offset="1" stop-color="#6d0f1c"/></radialGradient></defs>
+        <path d="M40 3 C50 5 54 2 62 9 C70 15 76 20 77 32 C79 42 76 50 72 58 C66 70 56 77 42 77 C30 78 20 73 12 65 C5 57 2 48 4 37 C5 26 9 17 18 10 C25 5 32 2 40 3Z" fill="url(#wx)"/>
+        <circle cx="40" cy="40" r="25" fill="none" stroke="#4d0a14" stroke-opacity=".45" stroke-width="2"/>
+        <path d="M40 54 C29 46 24 40 24 34 C24 29 28 26 32 26 C36 26 38 28 40 31 C42 28 44 26 48 26 C52 26 56 29 56 34 C56 40 51 46 40 54Z" fill="#4d0a14" fill-opacity=".45"/></svg>
+      </button>
+    </div>
+    <p class="tap" id="tap">Toca el sello para abrir tu carta</p>
+  </div>
+
+  <article class="letter hide" id="letter">
+    <div class="hearts">♥ ♥ ♥</div>
+    <p id="ltext"></p>
+    <div class="close hide" id="lclose"></div>
+  </article>
+
+  <section class="final hide" id="final">
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 8 L26 12 L22 28 C21 32 16 33 13 31 C10 29 10 25 11 22Z" fill="var(--gold)" fill-opacity=".25"/><path d="M17 31 L13 46 M7 45 L19 48"/>
+        <path d="M50 8 L38 12 L42 28 C43 32 48 33 51 31 C54 29 54 25 53 22Z" fill="var(--gold)" fill-opacity=".25"/><path d="M47 31 L51 46 M45 48 L57 45"/>
+        <path d="M32 4 V9 M27 6 L29 9 M37 6 L35 9"/></g></svg>
+    <h2 id="ftitle"></h2>
+    <div class="pol"><img id="fimg" alt=""><div class="cap" id="fcap"></div></div>
+    <div class="sign" id="sign"></div>
+  </section>
+</main>
+
+<div id="float"></div>
+
+<script>
+{
+/* ===================== PERSONALIZA AQUÍ ===================== */
+const CONFIG = {
+  nombre: "Mi amor",
+  toques: 5,
+  pistas: ["Toca el corazón para abrir tu sorpresa","Algo se está encendiendo…","Sigue, ya casi…","Un poquito más…","¡La última vez!"],
+  titulo: "Hoy es el cumpleaños de mi persona favorita",
+  subtitulo: "y quise contarte nuestra historia en fotos",
+  capitulos: [
+    {titulo:"Así empezamos", frase:"cuando todavía no sabíamos todo lo que venía",
+     fotos:[["fotos/01.jpg","entre lucecitas"],["fotos/02.jpg","tus locuras y las mías"],["fotos/03.jpg","siempre orgulloso de ti"]]},
+    {titulo:"Tú", frase:"la mujer que me enamora todos los días",
+     fotos:[["fotos/04.jpg","esa sonrisa"],["fotos/05.jpg","tú y tu cafecito"],["fotos/06.jpg","nuestras salidas"]]},
+    {titulo:"Y entonces llegó él", frase:"el día que nos convertimos en tres",
+     fotos:[["fotos/07.jpg","mis dos amores"],["fotos/08.jpg","sus primeros paseos"],["fotos/09.jpg","tan chiquito"]]},
+    {titulo:"Nuestras primeras veces", frase:"celebraciones, paseos y mucho amor",
+     fotos:[["fotos/10.jpg","celebrando contigo"],["fotos/11.jpg","nuestra primera Navidad de tres"],["fotos/12.jpg","el pequeño chef"],["fotos/13.jpg","de paseo"],["fotos/14.jpg","días de río"]]},
+    {titulo:"Verlo crecer contigo", frase:"todo lo que es, también es gracias a ti",
+     fotos:[["fotos/15.jpg","rawr = te amo"],["fotos/16.jpg","esos cachetes"],["fotos/17.jpg","mi dinosaurio"],["fotos/18.jpg","los tres"],["fotos/19.jpg","subiendo juntos"]]},
+    {titulo:"Su primer añito", frase:"y tu primer año como mamá",
+     fotos:[["fotos/20.jpg","¡1 año!"],["fotos/21.jpg","la torta"],["fotos/22.jpg","mi familia"]]},
+    {titulo:"Hoy", frase:"mira lo que construimos",
+     fotos:[["fotos/23.jpg","con estilo"],["fotos/24.jpg","igualito a papá"],["fotos/25.jpg","esa sonrisa es tuya"],["fotos/26.jpg","risas"],["fotos/27.jpg","nuestro niño"]]}
+  ],
+  antesAhora: {titulo:"Mira cuánto ha crecido", antes:["fotos/07.jpg","el comienzo"], ahora:["fotos/25.jpg","hoy"]},
+  carta: `Hay personas que llegan
+y lo cambian todo.
+Tú llegaste y cambiaste mi vida.
+
+Te he visto reír, soñar, luchar…
+y te vi convertirte en mamá.
+Nada me ha enseñado tanto del amor
+como verte con nuestro hijo.
+
+Gracias por tu paciencia, por tu fuerza
+en los días cansados
+y por hacer de cualquier lugar un hogar.
+
+Hoy celebro tu vida, tu luz
+y todo lo que eres.
+Feliz cumpleaños, mi amor.`,
+  cierre: "Contigo, cada año es mi capítulo favorito",
+  final: "Por muchos cumpleaños más, los tres juntos",
+  fotoFinal: ["fotos/18.jpg","te amamos"],
+  firma: "— Michael y Cristóbal"
+};
+/* ============================================================ */
+
+const $ = id => document.getElementById(id);
+const set = (id, t) => { $(id).textContent = t; };
+set("lname", CONFIG.nombre); set("hint", CONFIG.pistas[0]);
+set("mtitle", CONFIG.titulo); set("msub", CONFIG.subtitulo);
+set("batitle", CONFIG.antesAhora.titulo); set("ftitle", CONFIG.final);
+set("fcap", CONFIG.fotoFinal[1]); set("sign", CONFIG.firma);
+$("fimg").src = CONFIG.fotoFinal[0];
+
+function pol([src, txt]){
+  const d = document.createElement("div"); d.className = "pol";
+  const img = document.createElement("img"); img.src = src; img.loading = "lazy"; img.alt = txt;
+  const c = document.createElement("div"); c.className = "cap"; c.textContent = txt;
+  d.append(img, c); return d;
+}
+
+// capítulos
+const chapEl = $("chapters");
+CONFIG.capitulos.forEach((ch, k) => {
+  const s = document.createElement("section"); s.className = "chap reveal";
+  s.innerHTML = `<header><div class="n"></div><h2></h2><p></p></header><div class="album"></div><div class="ctl"><button aria-label="Foto anterior">‹</button><div class="dots"></div><button aria-label="Foto siguiente">›</button></div>`;
+  s.querySelector(".n").textContent = "capítulo " + (k + 1);
+  s.querySelector("h2").textContent = ch.titulo;
+  s.querySelector("p").textContent = ch.frase;
+  const al = s.querySelector(".album"), dots = s.querySelector(".dots");
+  ch.fotos.forEach(f => { al.appendChild(pol(f)); dots.appendChild(document.createElement("i")); });
+  const [prev, next] = s.querySelectorAll(".ctl>button");
+  let cur = 0;
+  const go = i => { cur = Math.max(0, Math.min(ch.fotos.length - 1, i)); al.scrollTo({left: al.children[cur].offsetLeft - al.offsetLeft - 8, behavior: "smooth"}); };
+  const mark = () => { cur = Math.round(al.scrollLeft / (al.children[0].offsetWidth + 18)); [...dots.children].forEach((d, i) => d.classList.toggle("on", i === cur)); };
+  al.addEventListener("scroll", mark, {passive: true}); mark();
+  prev.addEventListener("click", () => go(cur - 1)); next.addEventListener("click", () => go(cur + 1));
+  if (ch.fotos.length < 2) s.querySelector(".ctl").classList.add("hide");
+  chapEl.appendChild(s);
+});
+
+// antes y ahora
+const ba = CONFIG.antesAhora;
+[ba.antes, ba.ahora].forEach(([src, t]) => {
+  const f = document.createElement("figure");
+  const img = document.createElement("img"); img.src = src; img.loading = "lazy"; img.alt = t;
+  const c = document.createElement("figcaption"); c.textContent = t;
+  f.append(img, c); $("ba").appendChild(f);
+});
+
+// corazones
+function burst(n){
+  for (let k = 0; k < n; k++){
+    const s = document.createElement("span"); s.textContent = "♥";
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.fontSize = 14 + Math.random() * 22 + "px";
+    s.style.animationDuration = 3 + Math.random() * 3 + "s";
+    s.style.animationDelay = Math.random() * 1.2 + "s";
+    $("float").appendChild(s); setTimeout(() => s.remove(), 7500);
+  }
+}
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .15});
+
+let taps = 0;
+$("heart").addEventListener("click", () => {
+  taps++;
+  const p = Math.min(100, Math.round(taps / CONFIG.toques * 100));
+  $("fill").style.width = p + "%"; $("pct").textContent = p + "%";
+  try { navigator.vibrate && navigator.vibrate(30); } catch(e){}
+  if (taps < CONFIG.toques) { $("hint").textContent = CONFIG.pistas[Math.min(taps, CONFIG.pistas.length - 1)]; return; }
+  $("hint").textContent = "♥";
+  setTimeout(() => {
+    $("main").classList.remove("hide"); $("lock").classList.add("out"); burst(26);
+    setTimeout(() => $("lock").classList.add("hide"), 900);
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+  }, 500);
+});
+
+$("seal").addEventListener("click", () => {
+  $("env").classList.add("open"); $("tap").classList.add("hide");
+  setTimeout(() => { $("letter").classList.remove("hide"); $("letter").scrollIntoView({behavior: "smooth", block: "start"}); type(); }, 800);
+});
+function type(){
+  const t = $("ltext"), txt = CONFIG.carta; let i = 0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  t.classList.add("caret");
+  const step = () => {
+    i = reduce ? txt.length : i + 1;
+    t.textContent = txt.slice(0, i);
+    if (i < txt.length) return setTimeout(step, txt[i - 1] === "\n" ? 260 : 38);
+    t.classList.remove("caret");
+    set("lclose", CONFIG.cierre); $("lclose").classList.remove("hide");
+    setTimeout(() => { $("final").classList.remove("hide"); burst(18); }, 900);
+  };
+  step();
+}
+}
+</script>
+</body>
+</html>
